@@ -9,10 +9,10 @@
   border-bottom: 1px solid $border-subtle;
 }
 
-// Split-Screen / Trio Editorial Layout
+// Split-Screen / 2x2 Editorial Character Layout
 .characters-split-editorial {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 28px;
   margin-bottom: 56px;
 
@@ -71,6 +71,15 @@
     }
   }
 
+  &.elena-dossier {
+    border-color: rgba(16, 185, 129, 0.28);
+
+    &:hover {
+      border-color: #10b981;
+      box-shadow: $shadow-lg, 0 0 25px rgba(16, 185, 129, 0.20);
+    }
+  }
+
   @media (max-width: 640px) {
     padding: 24px 20px;
   }
@@ -114,6 +123,10 @@
 
   &.rose-glow {
     background: radial-gradient(circle, rgba(244, 114, 182, 0.72) 0%, transparent 70%);
+  }
+
+  &.emerald-glow {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.72) 0%, transparent 70%);
   }
 }
 
@@ -159,6 +172,14 @@
     .char-dossier:hover & {
       border-color: #f472b6;
       box-shadow: 0 16px 40px rgba(244, 114, 182, 0.28);
+    }
+  }
+
+  &.emerald-border {
+    border-color: rgba(16, 185, 129, 0.42);
+    .char-dossier:hover & {
+      border-color: #10b981;
+      box-shadow: 0 16px 40px rgba(16, 185, 129, 0.28);
     }
   }
 }
@@ -222,6 +243,12 @@
     background: rgba(244, 114, 182, 0.14);
     border: 1px solid rgba(244, 114, 182, 0.55);
     color: #f9a8d4;
+  }
+
+  &.emerald {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    color: #6ee7b7;
   }
 }
 
@@ -303,6 +330,13 @@
       color: #f472b6;
     }
   }
+
+  &.emerald-quote {
+    border-left-color: #10b981;
+    .quote-mark {
+      color: #10b981;
+    }
+  }
 }
 
 // Domain Badges
@@ -354,6 +388,10 @@
 
     &.rose-chip strong {
       color: #f9a8d4;
+    }
+
+    &.emerald-chip strong {
+      color: #6ee7b7;
     }
   }
 }
@@ -507,6 +545,10 @@
 
     &.rose {
       color: #f9a8d4;
+    }
+
+    &.emerald {
+      color: #6ee7b7;
     }
   }
 }

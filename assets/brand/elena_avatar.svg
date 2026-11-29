@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <circle cx="120" cy="120" r="115" fill="#06221c" stroke="#10b981" stroke-width="2"/>
+  <ellipse cx="120" cy="100" rx="28" ry="32" fill="#fde0c8"/>
+  <path d="M 90 96 C 88 64, 152 62, 150 96 Z" fill="#5c2808"/>
+  <circle cx="110" cy="99" r="7.5" fill="none" stroke="#10b981" stroke-width="1.8"/>
+  <circle cx="130" cy="99" r="7.5" fill="none" stroke="#10b981" stroke-width="1.8"/>
+  <text x="120" y="220" font-family="sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7" text-anchor="middle">ELENA</text>
+</svg>

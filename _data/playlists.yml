@@ -1,7 +1,7 @@
 - id: "PLHu576xSwhMc"
   title: "Core Algorithms, Memory & Systems Engineering"
   url: "https://www.youtube.com/playlist?list=PLHu576xSwhMc"
-  count: "8 Videos"
+  count: "9 Videos"
   icon: "🧠"
   tagline: "Recursion & Stacks, Binary Search, GC Roots, Dynamic Programming, TimSort, Service Graphs & Security"
   gradient: "linear-gradient(135deg, #6366f1 0%, #38bdf8 55%, #0f172a 100%)"

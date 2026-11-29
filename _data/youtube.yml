@@ -1,3 +1,16 @@
+- id: "ZunUkavQ12o"
+  title: "Storing 215 Petabytes in 1 Gram of DNA (Explained)"
+  series: "Core Algorithms, Memory & Systems Engineering"
+  format: "16:9 Flagship Masterclass"
+  badge: "ALEX & ELENA (8:41)"
+  duration: "8:41"
+  video_url: "https://www.youtube.com/watch?v=ZunUkavQ12o"
+  article_url: "/experiments/dna-data-storage.html"
+  thumbnail: "/assets/thumbnails/dna-data-storage.jpg"
+  gradient: "linear-gradient(135deg, #10b981 0%, #38bdf8 55%, #061210 100%)"
+  description: "8-Act Flagship Masterclass with Alex & Dr. Elena: 215 PB/gram DNA density, banning lethal AAAA homopolymers with rotating Base-3 FSMs, 200nt oligos & PCR file primers, Fountain XOR + Reed-Solomon ECC, TdT synthesis, Illumina SBS optics & Nanopore sequencing."
+  tags: ["DNADataStorage", "Biotech", "FountainCodes", "Genomics", "SystemDesign"]
+
 - id: "bfcNMiAgh-0"
   title: "How Payment Apps Prevent Double Charges on Retries"
   series: "Distributed Resilience & Production War Stories"

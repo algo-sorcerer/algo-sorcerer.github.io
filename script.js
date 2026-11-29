@@ -1322,6 +1322,16 @@
   const dialogueTakeaway = document.getElementById('dialogue-takeaway-text');
 
   const dialogueTranscripts = {
+    dna_data_storage_preview: {
+      topic: 'Molecular Data Encoding & Fountain ECC',
+      takeaway: 'Constrained Base-3 coding stops homopolymers, PCR primers unlock random access, and Fountain ECC survives wet-lab dropouts.',
+      turns: [
+        { speaker: 'acharya', name: '🔍 ALEX', roleClass: 'gold', text: 'Okay Elena, settle this bet—if synthetic DNA stores 215 petabytes per gram, why not map 00 to A, 01 to C, 10 to G, and 11 to T in five lines of Python?' },
+        { speaker: 'elena', name: '🧬 ELENA', roleClass: 'emerald', text: 'Watch what happens to binary zero-x-zero-zero! Naive encoding outputs A-A-A-A-A-A-A-A—homopolymer runs of four or more identical bases make synthesis and sequencing enzymes slip and miscount!' },
+        { speaker: 'acharya', name: '🔍 ALEX', roleClass: 'gold', text: 'So we need Goldman\'s rotating base-3 ternary mapping to forbid consecutive duplicate bases AND split files into 200nt oligos with PCR primers for selective file access?' },
+        { speaker: 'elena', name: '🧬 ELENA', roleClass: 'emerald', text: 'Exactly—plus DNA Fountain XOR droplets and Reed-Solomon ECC so even losing 15% of DNA strands in the vial recovers your file 100% bit-exact!' }
+      ]
+    },
     jvm_fielddata_oom: {
       topic: 'OpenSearch Reliability & Circuit Breakers',
       takeaway: 'Never aggregate or sort on analyzed text fields; rely on off-heap keyword doc_values, <=31GB JVM heap, and 95% Parent Circuit Breakers.',

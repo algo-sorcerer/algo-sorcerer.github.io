@@ -139,6 +139,48 @@
           </div>
         </div>
       </div>
+
+      <!-- Dr. Elena Portrait & Dossier -->
+      <div class="char-dossier elena-dossier">
+        <div class="dossier-hero-row">
+          <div class="dossier-portrait-showcase">
+            <div class="portrait-ambient-glow emerald-glow"></div>
+            <div class="portrait-card emerald-border">
+              <img src="{{ site.data.characters.elena.avatar | relative_url }}"
+                   alt="{{ site.data.characters.elena.name }}"
+                   class="full-character-img"
+                   onerror="this.src='{{ site.data.characters.elena.vector_avatar | relative_url }}'">
+              <span class="portrait-sub-tag">GENOMICS SPECIALIST</span>
+            </div>
+          </div>
+
+          <div class="dossier-header-meta">
+            <div class="dossier-pill emerald">{{ site.data.characters.elena.badge }}</div>
+            <h3 class="dossier-name">{{ site.data.characters.elena.name }}</h3>
+            <span class="dossier-role">{{ site.data.characters.elena.role }}</span>
+            <blockquote class="dossier-quote emerald-quote">
+              <span class="quote-mark">“</span>
+              <p>{{ site.data.characters.elena.quote }}</p>
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="dossier-body">
+          <p class="dossier-bio">{{ site.data.characters.elena.bio }}</p>
+
+          <div class="dossier-domains">
+            <span class="domains-title">MOLECULAR ARCHIVAL FOCUS:</span>
+            <div class="domain-tags">
+              {% for d in site.data.characters.elena.domains %}
+              <div class="domain-chip emerald-chip" title="{{ d.desc }}">
+                <strong>{{ d.title }}</strong>
+                <span class="chip-desc">{{ d.desc }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Interactive Dialogue Console: Mentor & Engineer Discussion -->
@@ -170,6 +212,8 @@
             <span class="speaker-tag gold">🔍 ALEX</span>
             {% elsif turn.speaker == 'maya' %}
             <span class="speaker-tag rose">🌸 MAYA</span>
+            {% elsif turn.speaker == 'elena' %}
+            <span class="speaker-tag emerald">🧬 ELENA</span>
             {% else %}
             <span class="speaker-tag cyan">⚡ SAM</span>
             {% endif %}

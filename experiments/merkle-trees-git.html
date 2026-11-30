@@ -1,0 +1,115 @@
+---
+layout: default
+title: "Merkle Trees, SHA-256 Avalanche & O(log N) Proof Playground"
+description: "Interactive SHA-256 Merkle Tree simulator: edit any data chunk D0..D3 to watch the cryptographic avalanche ripple up to the Root Hash, and generate minimal O(log N) sibling proofs like Git, Dynamo, and TLS transparency logs."
+---
+
+<section class="youtube-section" style="padding-top: 118px; padding-bottom: 80px;">
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-tag tag-cyan">CRYPTOGRAPHIC DATA STRUCTURES // ALGOSORCERER</div>
+      <h1 class="section-title" style="font-size: clamp(2rem, 4.4vw, 3.2rem);">
+        Merkle Trees: <span class="gradient-gold">Verify 10 Terabytes in 30 Hashes</span>
+      </h1>
+      <p class="section-sub">
+        Edit any data chunk below by even a single character. Watch real WebCrypto SHA-256 digests avalanche upward through internal pairs right into the 32-byte Merkle Root, and trace the O(log N) inclusion path required to verify any chunk against an untrusted replica.
+      </p>
+    </div>
+
+    <div style="background: #020617; border: 1px solid #451a03; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); margin-top: 28px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <h2 style="font-size:1.2rem; color:#f8fafc; margin:0;">🌳 REAL-TIME SHA-256 MERKLE TREE &amp; O(log N) PROOF LAB</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btnProofD2" style="background:#b45309; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Highlight Proof for Chunk D2</button>
+          <button id="btnTamperD2" style="background:#7f1d1d; color:#fecaca; border:1px solid #ef4444; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Flip 1 Bit in D2</button>
+        </div>
+      </div>
+
+      <!-- Root -->
+      <div style="text-align:center; margin-bottom:18px;">
+        <div style="display:inline-block; background:#451a03; border:2px solid #f59e0b; border-radius:12px; padding:12px 24px;">
+          <div style="color:#fbbf24; font-weight:bold; font-size:0.82rem; font-family:monospace;">TRUSTED MERKLE ROOT (SHA-256)</div>
+          <div id="hashRoot" style="color:#ffffff; font-family:monospace; font-size:1.05rem; font-weight:bold; margin-top:4px;">computing...</div>
+        </div>
+      </div>
+
+      <!-- Level 1 -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+        <div id="boxH01" style="background:#0f172a; border:2px solid #334155; border-radius:12px; padding:12px; text-align:center;">
+          <div style="color:#38bdf8; font-family:monospace; font-size:0.82rem;">Node H01 = SHA256(H0 + H1)</div>
+          <div id="hash01" style="color:#e2e8f0; font-family:monospace; font-weight:bold; margin-top:4px;">...</div>
+        </div>
+        <div id="boxH23" style="background:#0f172a; border:2px solid #334155; border-radius:12px; padding:12px; text-align:center;">
+          <div style="color:#38bdf8; font-family:monospace; font-size:0.82rem;">Node H23 = SHA256(H2 + H3)</div>
+          <div id="hash23" style="color:#e2e8f0; font-family:monospace; font-weight:bold; margin-top:4px;">...</div>
+        </div>
+      </div>
+
+      <!-- 4 Editable Chunks -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+        <div id="boxLeaf0" style="background:#0b1120; border:1px solid #334155; border-radius:10px; padding:12px;">
+          <label style="color:#6ee7b7; font-family:monospace; font-size:0.8rem;">Chunk D0:</label>
+          <input id="d0" value="git_blob_main_rs" style="width:100%; background:#030712; color:#fff; border:1px solid #475569; padding:6px 8px; border-radius:6px; font-family:monospace; margin:6px 0;">
+          <div id="h0" style="color:#94a3b8; font-family:monospace; font-size:0.82rem;">...</div>
+        </div>
+        <div id="boxLeaf1" style="background:#0b1120; border:1px solid #334155; border-radius:10px; padding:12px;">
+          <label style="color:#6ee7b7; font-family:monospace; font-size:0.8rem;">Chunk D1:</label>
+          <input id="d1" value="cargo_toml_v2" style="width:100%; background:#030712; color:#fff; border:1px solid #475569; padding:6px 8px; border-radius:6px; font-family:monospace; margin:6px 0;">
+          <div id="h1" style="color:#94a3b8; font-family:monospace; font-size:0.82rem;">...</div>
+        </div>
+        <div id="boxLeaf2" style="background:#0b1120; border:1px solid #334155; border-radius:10px; padding:12px;">
+          <label style="color:#6ee7b7; font-family:monospace; font-size:0.8rem;">Chunk D2:</label>
+          <input id="d2" value="merkle_verify_ok" style="width:100%; background:#030712; color:#fff; border:1px solid #475569; padding:6px 8px; border-radius:6px; font-family:monospace; margin:6px 0;">
+          <div id="h2" style="color:#94a3b8; font-family:monospace; font-size:0.82rem;">...</div>
+        </div>
+        <div id="boxLeaf3" style="background:#0b1120; border:1px solid #334155; border-radius:10px; padding:12px;">
+          <label style="color:#6ee7b7; font-family:monospace; font-size:0.8rem;">Chunk D3:</label>
+          <input id="d3" value="signed_commit_sig" style="width:100%; background:#030712; color:#fff; border:1px solid #475569; padding:6px 8px; border-radius:6px; font-family:monospace; margin:6px 0;">
+          <div id="h3" style="color:#94a3b8; font-family:monospace; font-size:0.82rem;">...</div>
+        </div>
+      </div>
+
+      <p id="merkleDiag" style="margin-top:16px; color:#fbbf24; font-family:monospace; font-size:0.9rem;"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  async function sha256Hex(str) {
+    const buf = new TextEncoder().encode(str);
+    const dig = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  let showProof = false;
+  async function recompute() {
+    const vals = ['d0','d1','d2','d3'].map(id => document.getElementById(id).value);
+    const hs = await Promise.all(vals.map(sha256Hex));
+    hs.forEach((h, i) => document.getElementById('h' + i).textContent = h.slice(0, 16) + '...');
+    const h01 = await sha256Hex(hs[0] + hs[1]);
+    const h23 = await sha256Hex(hs[2] + hs[3]);
+    const root = await sha256Hex(h01 + h23);
+
+    document.getElementById('hash01').textContent = h01.slice(0, 18) + '...';
+    document.getElementById('hash23').textContent = h23.slice(0, 18) + '...';
+    document.getElementById('hashRoot').textContent = root.slice(0, 28) + '...';
+
+    document.getElementById('boxH01').style.borderColor = showProof ? '#f472b6' : '#334155';
+    document.getElementById('boxLeaf3').style.borderColor = showProof ? '#f472b6' : '#334155';
+    document.getElementById('boxLeaf2').style.borderColor = showProof ? '#10b981' : '#334155';
+    document.getElementById('merkleDiag').textContent = showProof
+      ? `O(log N) Proof for D2: Download ONLY sibling hashes [H3=${hs[3].slice(0,8)}, H01=${h01.slice(0,8)}]. Ignore D0, D1, D3 completely!`
+      : 'Tip: Edit any character in D0..D3 to watch the Root SHA-256 signature cascade instantly.';
+  }
+
+  ['d0','d1','d2','d3'].forEach(id => document.getElementById(id).addEventListener('input', recompute));
+  document.getElementById('btnProofD2').onclick = () => { showProof = !showProof; recompute(); };
+  document.getElementById('btnTamperD2').onclick = () => {
+    const el = document.getElementById('d2');
+    el.value = el.value.endsWith('!') ? el.value.slice(0, -1) : el.value + '!';
+    recompute();
+  };
+  recompute();
+})();
+</script>

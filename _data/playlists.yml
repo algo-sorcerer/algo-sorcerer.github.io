@@ -1,9 +1,9 @@
 - id: "PLHu576xSwhMc"
   title: "Core Algorithms, Memory & Systems Engineering"
   url: "https://www.youtube.com/playlist?list=PLHu576xSwhMc"
-  count: "9 Videos"
+  count: "12 Videos"
   icon: "🧠"
-  tagline: "Recursion & Stacks, Binary Search, GC Roots, Dynamic Programming, TimSort, Service Graphs & Security"
+  tagline: "DNA Data Storage, Shor's Quantum RSA Factoring, Merkle Trees & Git DAGs, Recursion, Binary Search, GC & DP"
   gradient: "linear-gradient(135deg, #6366f1 0%, #38bdf8 55%, #0f172a 100%)"
 
 - id: "PLWoM32fhTq8I"
@@ -25,9 +25,9 @@
 - id: "PLbQuLUwxrxjM"
   title: "How Everyday Tech Actually Works"
   url: "https://www.youtube.com/playlist?list=PLbQuLUwxrxjM"
-  count: "5 Deep Dives"
+  count: "8 Deep Dives"
   icon: "🛰️"
-  tagline: "UPI Idempotency, Cellular Paging, GPS Atomic Clocks & Relativity, Shazam Hashes & 200ms Browser Pipeline"
+  tagline: "4K ABR & QUIC Streaming, Active Noise Cancellation DSP, Drone Kalman+SLAM, Cellular, GPS, Shazam & 200ms Browser"
   gradient: "linear-gradient(135deg, #10b981 0%, #38bdf8 55%, #0f172a 100%)"
 
 - id: "PLKA8psrpxPKc"

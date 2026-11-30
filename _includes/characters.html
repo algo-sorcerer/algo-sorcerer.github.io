@@ -181,6 +181,47 @@
           </div>
         </div>
       </div>
+
+      <!-- Dr. Aris Portrait & Dossier -->
+      <div class="char-dossier aris-dossier">
+        <div class="dossier-hero-row">
+          <div class="dossier-portrait-showcase">
+            <div class="portrait-ambient-glow violet-glow"></div>
+            <div class="portrait-card violet-border">
+              <img src="{{ site.data.characters.aris.avatar | relative_url }}"
+                   alt="{{ site.data.characters.aris.name }}"
+                   class="full-character-img"
+                   onerror="this.src='{{ site.data.characters.aris.vector_avatar | relative_url }}'">
+              <span class="portrait-sub-tag">QUANTUM RESEARCHER</span>
+            </div>
+          </div>
+
+          <div class="dossier-header-meta">
+            <div class="dossier-pill violet">{{ site.data.characters.aris.badge }}</div>
+            <h3 class="dossier-name">{{ site.data.characters.aris.name }}</h3>
+            <p class="dossier-role">{{ site.data.characters.aris.role }}</p>
+            <blockquote class="dossier-quote violet-quote">
+              <span class="quote-mark">&ldquo;</span>{{ site.data.characters.aris.quote }}
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="dossier-body">
+          <p class="dossier-bio">{{ site.data.characters.aris.bio }}</p>
+
+          <div class="dossier-domains">
+            <span class="domains-title">QUANTUM &amp; PQC FOCUS:</span>
+            <div class="domain-tags">
+              {% for d in site.data.characters.aris.domains %}
+              <div class="domain-chip violet-chip" title="{{ d.desc }}">
+                <strong>{{ d.title }}</strong>
+                <span class="chip-desc">{{ d.desc }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Interactive Dialogue Console: Mentor & Engineer Discussion -->
@@ -214,6 +255,8 @@
             <span class="speaker-tag rose">🌸 MAYA</span>
             {% elsif turn.speaker == 'elena' %}
             <span class="speaker-tag emerald">🧬 ELENA</span>
+            {% elsif turn.speaker == 'aris' %}
+            <span class="speaker-tag violet">⚛️ DR. ARIS</span>
             {% else %}
             <span class="speaker-tag cyan">⚡ SAM</span>
             {% endif %}

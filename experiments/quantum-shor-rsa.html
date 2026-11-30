@@ -1,0 +1,99 @@
+---
+layout: default
+title: "Shor's Quantum Algorithm, QFT Resonance & Post-Quantum RSA Lab"
+description: "Interactive Shor's algorithm simulator: convert composite modulus N into modular exponentiation periods a^x mod N, watch Quantum Fourier Transform interference spike at 1/r, and factor N via Euclidean GCD alongside NIST ML-KEM lattices."
+---
+
+<section class="youtube-section" style="padding-top: 118px; padding-bottom: 80px;">
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-tag tag-cyan">QUANTUM CRYPTOGRAPHY // ALGOSORCERER &amp; DR. ARIS</div>
+      <h1 class="section-title" style="font-size: clamp(2rem, 4.4vw, 3.2rem);">
+        Breaking RSA With Qubits: <span class="gradient-gold">Shor's Period Finding &amp; QFT Resonance</span>
+      </h1>
+      <p class="section-sub">
+        Quantum computers do not magically guess all prime factors in parallel. Instead, Shor's algorithm reduces integer factoring into hidden cycle detection inside <code>a^x mod N</code>, using Quantum Fourier Transform wave interference to amplify <code>1/r</code> peaks before classical Euclidean GCD cracks out <code>P</code> and <code>Q</code>.
+      </p>
+    </div>
+
+    <div style="background: #020617; border: 1px solid #3b0764; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(88,28,135,0.28); margin-top: 28px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:20px;">
+        <h2 style="font-size:1.2rem; color:#f8fafc; margin:0;">⚛️ LIVE MODULAR PERIOD FINDING &amp; QFT INTERFERENCE LAB</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button id="btnN15" style="background:#6d28d9; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Target N = 15 (a=7)</button>
+          <button id="btnN21" style="background:#1e1b4b; color:#d8b4fe; border:1px solid #7c3aed; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Target N = 21 (a=2)</button>
+          <button id="btnN35" style="background:#1e1b4b; color:#d8b4fe; border:1px solid #7c3aed; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Target N = 35 (a=3)</button>
+        </div>
+      </div>
+
+      <canvas id="shorCanvas" width="960" height="330" style="width:100%; height:auto; background:#050314; border:1px solid #2e1065; border-radius:12px;"></canvas>
+
+      <div id="shorSteps" style="margin-top:16px; background:#0b1120; border:1px solid #312e81; border-radius:12px; padding:16px; font-family:monospace; color:#e2e8f0; line-height:1.65;"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const canvas = document.getElementById('shorCanvas');
+  const ctx = canvas.getContext('2d');
+  const out = document.getElementById('shorSteps');
+  let curN = 15, curA = 7;
+
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+  function modPow(base, exp, mod) {
+    let res = 1;
+    for (let i = 0; i < exp; i++) res = (res * base) % mod;
+    return res;
+  }
+
+  function runShor(N, a) {
+    curN = N; curA = a;
+    const seq = [];
+    for (let x = 0; x < 16; x++) seq.push(modPow(a, x, N));
+    let r = 1;
+    while (modPow(a, r, N) !== 1 && r < N + 2) r++;
+
+    const half = Math.pow(a, r / 2);
+    const p = gcd(half - 1, N);
+    const q = gcd(half + 1, N);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#d8b4fe'; ctx.font = 'bold 14px monospace';
+    ctx.fillText(`1. MODULAR EXPONENTIATION SEQUENCE: ${a}^x mod ${N} (HIDDEN PERIOD r = ${r})`, 30, 32);
+
+    for (let i = 0; i < 12; i++) {
+      const bx = 30 + i * 76;
+      const isCycleStart = (i % r === 0);
+      ctx.fillStyle = isCycleStart ? 'rgba(168,85,247,0.35)' : 'rgba(30,41,59,0.72)';
+      ctx.strokeStyle = isCycleStart ? '#a855f7' : '#334155';
+      ctx.lineWidth = 2;
+      ctx.fillRect(bx, 50, 64, 62); ctx.strokeRect(bx, 50, 64, 62);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+      ctx.fillText(`x=${i}`, bx + 18, 68);
+      ctx.fillStyle = isCycleStart ? '#fbbf24' : '#ffffff'; ctx.font = 'bold 20px monospace';
+      ctx.fillText(String(seq[i]), bx + 20, 96);
+    }
+
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px monospace';
+    ctx.fillText(`2. QUANTUM FOURIER TRANSFORM (QFT) AMPLITUDE PEAKS AT MULTIPLES OF 1/r = 1/${r}:`, 30, 152);
+    const bins = 36;
+    for (let k = 0; k < bins; k++) {
+      const isHarmonic = Math.round((k * r) % bins) === 0;
+      const h = isHarmonic ? 115 : 6;
+      ctx.fillStyle = isHarmonic ? '#fbbf24' : 'rgba(148,163,184,0.28)';
+      ctx.fillRect(30 + k * 25, 294 - h, 18, h);
+    }
+
+    out.innerHTML =
+      `<div>Step 1 (Quantum Oracle): Measured repeating modular cycle period <strong style="color:#fbbf24;">r = ${r}</strong> for f(x) = ${a}^x mod ${N}</div>` +
+      `<div>Step 2 (Classical Euclid GCD): Compute a^(r/2) &plusmn; 1 = ${a}^(${r/2}) &plusmn; 1 = <strong style="color:#7dd3fc;">${half - 1}</strong> and <strong style="color:#7dd3fc;">${half + 1}</strong></div>` +
+      `<div>Step 3 (Primes Cracked): gcd(${half - 1}, ${N}) = <strong style="color:#34d399;">${p}</strong>, gcd(${half + 1}, ${N}) = <strong style="color:#34d399;">${q}</strong> &rarr; ${p} &times; ${q} = ${N}!</div>`;
+  }
+
+  document.getElementById('btnN15').onclick = () => runShor(15, 7);
+  document.getElementById('btnN21').onclick = () => runShor(21, 2);
+  document.getElementById('btnN35').onclick = () => runShor(35, 3);
+  runShor(15, 7);
+})();
+</script>

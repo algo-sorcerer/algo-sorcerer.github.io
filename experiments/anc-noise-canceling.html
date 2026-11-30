@@ -1,0 +1,111 @@
+---
+layout: default
+title: "Active Noise Cancellation (ANC), 50us DSP & LMS Filter Lab"
+description: "Interactive acoustic physics simulator: tune cabin engine frequency, adjust DSP phase latency beyond 50 microseconds to watch constructive +6dB noise amplification, and engage adaptive LMS FIR filters to cancel low-frequency sound."
+---
+
+<section class="youtube-section" style="padding-top: 118px; padding-bottom: 80px;">
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-tag tag-cyan">SIGNAL PHYSICS &amp; DSP // ALGOSORCERER</div>
+      <h1 class="section-title" style="font-size: clamp(2rem, 4.4vw, 3.2rem);">
+        Sound + Sound = Silence: <span class="gradient-gold">50&mu;s Antiphase &amp; LMS Physics</span>
+      </h1>
+      <p class="section-sub">
+        Low-frequency 100 Hz cabin waves measure 3.4 meters peak-to-peak and glide effortlessly through ear-cup foam. Active Noise Cancellation uses feedforward + feedback microphones, sub-100 microsecond DSP paths, and 128-tap adaptive LMS FIR filters to crush pressure waves in real time.
+      </p>
+    </div>
+
+    <div style="background: #020617; border: 1px solid #1e293b; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); margin-top: 28px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:20px;">
+        <h2 style="font-size:1.2rem; color:#f8fafc; margin:0;">🎧 LIVE DESTRUCTIVE INTERFERENCE &amp; PHASE-DRIFT SIMULATOR</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+          <label style="color:#cbd5e1; font-family:monospace; font-size:0.88rem;">
+            Engine Freq: <strong id="freqVal" style="color:#fca5a5;">100 Hz</strong>
+            <input id="freqSlider" type="range" min="60" max="240" value="100" style="vertical-align:middle; margin-left:6px;">
+          </label>
+          <label style="color:#cbd5e1; font-family:monospace; font-size:0.88rem;">
+            DSP Latency Error: <strong id="lagVal" style="color:#38bdf8;">0&deg; (40 &mu;s)</strong>
+            <input id="lagSlider" type="range" min="0" max="180" value="0" style="vertical-align:middle; margin-left:6px;">
+          </label>
+          <button id="btnLmsAuto" style="background:#0f766e; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Engage Adaptive LMS Calibration</button>
+        </div>
+      </div>
+
+      <canvas id="ancCanvas" width="960" height="360" style="width:100%; height:auto; background:#030712; border:1px solid #1e293b; border-radius:12px;"></canvas>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-top:14px; font-family:monospace; font-size:0.9rem;">
+        <span style="color:#fca5a5;">Red: External Cabin Wave (+85 dB)</span>
+        <span style="color:#38bdf8;">Cyan: Headphone Speaker Antiphase Wave</span>
+        <span id="resStatus" style="color:#34d399; font-weight:bold;">Residual Eardrum Wave: -34 dB Pure Silence</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const freqSlider = document.getElementById('freqSlider');
+  const lagSlider = document.getElementById('lagSlider');
+  const freqVal = document.getElementById('freqVal');
+  const lagVal = document.getElementById('lagVal');
+  const btnLms = document.getElementById('btnLmsAuto');
+  const resStatus = document.getElementById('resStatus');
+  const canvas = document.getElementById('ancCanvas');
+  const ctx = canvas.getContext('2d');
+  let phaseT = 0;
+
+  btnLms.onclick = () => {
+    lagSlider.value = 0;
+  };
+
+  function render() {
+    phaseT += 0.08;
+    const hz = parseFloat(freqSlider.value);
+    const degErr = parseFloat(lagSlider.value);
+    freqVal.textContent = hz + ' Hz';
+    const usEst = Math.round(40 + (degErr / 180) * 4960);
+    lagVal.textContent = `${degErr}° (${usEst} us)`;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const mid1 = 80, mid2 = 180, mid3 = 285;
+    const radErr = (degErr * Math.PI) / 180;
+    const k = (hz / 100) * 0.028;
+
+    function plot(yBase, col, ampFn) {
+      ctx.strokeStyle = col; ctx.lineWidth = 3.2; ctx.beginPath();
+      for (let x = 20; x <= 940; x += 4) {
+        const y = yBase + ampFn(x) * 34;
+        if (x === 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    plot(mid1, '#ef4444', (x) => Math.sin(x * k - phaseT));
+    plot(mid2, '#38bdf8', (x) => Math.sin(x * k - phaseT + Math.PI + radErr));
+    let peakSum = 0;
+    plot(mid3, degErr > 75 ? '#f59e0b' : '#34d399', (x) => {
+      const s = Math.sin(x * k - phaseT) + Math.sin(x * k - phaseT + Math.PI + radErr);
+      peakSum = Math.max(peakSum, Math.abs(s));
+      return s * 0.55;
+    });
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px monospace';
+    ctx.fillText('1. CABIN ENGINE NOISE (+A)', 24, 28);
+    ctx.fillText('2. DSP SPEAKER WAVE (-A + Lag Error)', 24, 134);
+    ctx.fillText('3. NET EARDRUM SOUND PRESSURE', 24, 236);
+
+    if (degErr <= 12) {
+      resStatus.textContent = 'Residual Eardrum Wave: -34 dB Deep Antiphase Cancellation!';
+      resStatus.style.color = '#34d399';
+    } else if (degErr <= 60) {
+      resStatus.textContent = 'Residual Wave: Partial Leak (-9 dB) — Glasses breaking foam seal';
+      resStatus.style.color = '#fbbf24';
+    } else {
+      resStatus.textContent = `WARNING: Phase Lag (${degErr}°) Causes +${(peakSum * 3).toFixed(1)} dB Noise Amplification!`;
+      resStatus.style.color = '#ef4444';
+    }
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>

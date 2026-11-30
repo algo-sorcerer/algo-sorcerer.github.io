@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <radialGradient id="arisAura" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.36"/>
+      <stop offset="58%" stop-color="#190e38" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="arisCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="arisHair" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="115" fill="url(#arisAura)" stroke="#a855f7" stroke-width="2" stroke-opacity="0.65"/>
+  <ellipse cx="120" cy="100" rx="64" ry="22" fill="none" stroke="#a855f7" stroke-width="1.3" stroke-dasharray="6 5" stroke-opacity="0.55" transform="rotate(-18 120 100)"/>
+  <ellipse cx="120" cy="100" rx="64" ry="22" fill="none" stroke="#22d3ee" stroke-width="1.1" stroke-dasharray="4 5" stroke-opacity="0.45" transform="rotate(18 120 100)"/>
+
+  <!-- Collar / Quantum Jacket -->
+  <path d="M 46 218 Q 80 162, 120 168 Q 160 162, 194 218 Z" fill="url(#arisCoat)" stroke="#a855f7" stroke-width="1.6" stroke-opacity="0.72"/>
+  <path d="M 94 172 L 120 202 L 146 172" fill="#4c1d95"/>
+  <path d="M 94 172 L 120 202 L 146 172" fill="none" stroke="#a855f7" stroke-width="2.0" opacity="0.9"/>
+
+  <!-- Psi Emblem -->
+  <rect x="142" y="184" width="22" height="16" rx="4" fill="#090d16" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="153" y="196" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="middle" font-family="serif">&#936;</text>
+
+  <!-- Neck & Sculpted Head -->
+  <rect x="110" y="132" width="20" height="24" rx="4" fill="#e6b89c"/>
+  <ellipse cx="120" cy="100" rx="27" ry="31" fill="#f5cfb4"/>
+
+  <!-- Brushed-back Silver-Slate Hair -->
+  <path d="M 92 94 C 89 60, 151 60, 148 94 Q 134 74, 112 76 Q 98 78, 92 94 Z" fill="url(#arisHair)"/>
+  <path d="M 102 74 Q 120 67, 138 74" fill="none" stroke="#cbd5e1" stroke-width="1.8" opacity="0.6"/>
+
+  <!-- Round Quantum Violet Rim Glasses -->
+  <circle cx="107" cy="100" r="9.5" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="2.1"/>
+  <circle cx="133" cy="100" r="9.5" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="2.1"/>
+  <line x1="116.5" y1="100" x2="123.5" y2="100" stroke="#a855f7" stroke-width="2.1"/>
+
+  <!-- Eyes & Confident Smile -->
+  <circle cx="107" cy="100" r="2.7" fill="#0f172a"/>
+  <circle cx="133" cy="100" r="2.7" fill="#0f172a"/>
+  <circle cx="108" cy="99" r="0.9" fill="#ffffff"/>
+  <circle cx="134" cy="99" r="0.9" fill="#ffffff"/>
+  <path d="M 111 117 Q 120 123, 129 117" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

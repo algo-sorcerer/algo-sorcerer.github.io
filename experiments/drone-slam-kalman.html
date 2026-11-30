@@ -1,0 +1,129 @@
+---
+layout: default
+title: "Autonomous Drone Navigation: Kalman Filter + SLAM Simulator"
+description: "Interactive robotics sensor fusion lab: watch IMU accelerometer bias explode quadratically in GPS-denied tunnels, activate Optical Flow + LiDAR Kalman updates, and trigger Pose-Graph Loop Closure to snap drift to 2cm."
+---
+
+<section class="youtube-section" style="padding-top: 118px; padding-bottom: 80px;">
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-tag tag-cyan">AUTONOMOUS ROBOTICS &amp; SENSOR FUSION // ALGOSORCERER</div>
+      <h1 class="section-title" style="font-size: clamp(2rem, 4.4vw, 3.2rem);">
+        Flying Without GPS: <span class="gradient-gold">Kalman Fusion &amp; SLAM Loop Closure</span>
+      </h1>
+      <p class="section-sub">
+        Underground mines block GPS completely. Double-integrating raw accelerometer bias produces runaway quadratic drift (<code>0.5 * bias * t&sup2;</code>) in under 60 seconds. Watch how Kalman Filter Gaussian fusion and SLAM pose-graph loop closure keep fast drones within 2cm accuracy.
+      </p>
+    </div>
+
+    <div style="background: #020617; border: 1px solid #064e3b; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); margin-top: 28px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:18px;">
+        <h2 style="font-size:1.2rem; color:#f8fafc; margin:0;">🛸 LIVE GPS-DENIED TUNNEL DRIFT &amp; KALMAN SLAM SIMULATOR</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <label style="color:#cbd5e1; font-family:monospace; font-size:0.88rem;">
+            IMU Bias: <strong id="biasVal" style="color:#fca5a5;">High</strong>
+            <input id="biasSlider" type="range" min="1" max="10" value="6" style="vertical-align:middle; margin-left:6px;">
+          </label>
+          <button id="btnKalman" style="background:#0f766e; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">LiDAR Kalman Fusion: ON</button>
+          <button id="btnLoop" style="background:#1e293b; color:#fbbf24; border:1px solid #f59e0b; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Trigger Loop Closure Snap!</button>
+        </div>
+      </div>
+
+      <canvas id="slamCanvas" width="960" height="350" style="width:100%; height:auto; background:#030712; border:1px solid #1e293b; border-radius:12px;"></canvas>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-top:14px; font-family:monospace; font-size:0.9rem;">
+        <span style="color:#34d399;">Green Path: Ground-Truth Cave Loop</span>
+        <span style="color:#ef4444;">Red Dashed: Uncorrected IMU Drift</span>
+        <span id="slamDiag" style="color:#38bdf8;">Kalman Uncertainty Ellipse: Tight (~2cm Pose)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const biasSlider = document.getElementById('biasSlider');
+  const biasVal = document.getElementById('biasVal');
+  const btnKalman = document.getElementById('btnKalman');
+  const btnLoop = document.getElementById('btnLoop');
+  const diag = document.getElementById('slamDiag');
+  const canvas = document.getElementById('slamCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let kalmanOn = true;
+  let loopSnap = false;
+  let t = 0;
+
+  btnKalman.onclick = () => {
+    kalmanOn = !kalmanOn;
+    btnKalman.textContent = kalmanOn ? 'LiDAR Kalman Fusion: ON' : 'Pure IMU Only (No LiDAR)';
+    btnKalman.style.background = kalmanOn ? '#0f766e' : '#7f1d1d';
+  };
+  btnLoop.onclick = () => {
+    loopSnap = true;
+    setTimeout(() => { loopSnap = false; }, 2200);
+  };
+
+  function draw() {
+    t += 0.03;
+    const bias = parseFloat(biasSlider.value);
+    biasVal.textContent = bias + ' mg';
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = 480, cy = 175;
+
+    // Ground Truth Closed Corridor
+    ctx.strokeStyle = 'rgba(16,185,129,0.55)'; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 310, 105, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // True loop center line
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 310, 105, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // Pure IMU runaway curve (red dashed)
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      const a = (i / 50) * Math.PI * 1.85;
+      const drift = (i * i) * bias * 0.008;
+      const px = cx + Math.cos(a) * 310 + drift * 0.35;
+      const py = cy + Math.sin(a) * 105 - drift * 0.55;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Active Drone + Covariance Ellipse
+    const ang = t % (Math.PI * 2);
+    const curDrift = loopSnap ? 0 : (kalmanOn ? 4 : bias * 12);
+    const dx = cx + Math.cos(ang) * 310 + curDrift * 0.3;
+    const dy = cy + Math.sin(ang) * 105 - curDrift * 0.4;
+    const rx = loopSnap ? 16 : (kalmanOn ? 28 : 42 + bias * 9);
+    const ry = loopSnap ? 12 : (kalmanOn ? 18 : 26 + bias * 5);
+
+    ctx.fillStyle = 'rgba(168,85,247,0.22)'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(dx, dy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    if (kalmanOn) {
+      for (let r = 0; r < 6; r++) {
+        const la = ang + r * 0.9 + t;
+        ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(dx, dy);
+        ctx.lineTo(dx + Math.cos(la) * 46, dy + Math.sin(la) * 32); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(dx, dy, 7, 0, Math.PI * 2); ctx.fill();
+
+    if (loopSnap) {
+      diag.textContent = 'LOOP CLOSURE ACTIVATED! Pose-Graph Optimizer Snapped Global Error to 0 cm!';
+      diag.style.color = '#fbbf24';
+    } else if (kalmanOn) {
+      diag.textContent = 'Kalman Gain K active: LiDAR + Optical Flow constrain ellipse near 2 cm';
+      diag.style.color = '#34d399';
+    } else {
+      diag.textContent = `DANGER: Unbounded IMU bias (${bias} mg) inflating quadratic error rapidly!`;
+      diag.style.color = '#ef4444';
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>

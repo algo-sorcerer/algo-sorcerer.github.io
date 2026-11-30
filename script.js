@@ -1332,6 +1332,16 @@
         { speaker: 'elena', name: '🧬 ELENA', roleClass: 'emerald', text: 'Exactly—plus DNA Fountain XOR droplets and Reed-Solomon ECC so even losing 15% of DNA strands in the vial recovers your file 100% bit-exact!' }
       ]
     },
+    shors_quantum_key: {
+      title: "Shor's QFT: Factoring RSA-2048",
+      takeaway: 'Quantum Fourier Transform peaks isolate modular period r, Euclidean GCD extracts P and Q, and NIST ML-KEM lattices block it.',
+      turns: [
+        { speaker: 'acharya', name: '🔍 ALEX', roleClass: 'gold', text: 'Wait Dr. Aris—how does a quantum computer crack a 2048-bit RSA modulus without checking trillions of candidate divisors one by one?' },
+        { speaker: 'aris', name: '⚛️ DR. ARIS', roleClass: 'violet', text: 'We rephrase factoring as period finding inside modular exponentiation a^x mod N! Complex qubit amplitudes cancel wrong answers while amplifying 1/r QFT peaks.' },
+        { speaker: 'acharya', name: '🔍 ALEX', roleClass: 'gold', text: 'And once measurement snaps out period r, we just run classical Euclidean GCD on a^(r/2) plus-or-minus 1—forcing NIST ML-KEM post-quantum lattices today?' },
+        { speaker: 'aris', name: '⚛️ DR. ARIS', roleClass: 'violet', text: 'Spot on! Surface codes demand ~20 million noisy physical qubits to break RSA-2048 live, yet Harvest-Now Decrypt-Later makes ML-KEM upgrades urgent right now!' }
+      ]
+    },
     jvm_fielddata_oom: {
       topic: 'OpenSearch Reliability & Circuit Breakers',
       takeaway: 'Never aggregate or sort on analyzed text fields; rely on off-heap keyword doc_values, <=31GB JVM heap, and 95% Parent Circuit Breakers.',

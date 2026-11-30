@@ -1,0 +1,160 @@
+---
+layout: default
+title: "4K ABR Streaming, Codecs & HTTP/3 QUIC Playground"
+description: "Interactive 4K streaming simulator: drag live bandwidth to watch EWMA + BOLA Adaptive Bitrate switching between 4K AV1, 1080p HEVC, and 480p chunks while comparing TCP Head-of-Line stalls vs HTTP/3 QUIC packet loss resilience."
+---
+
+<section class="youtube-section" style="padding-top: 118px; padding-bottom: 80px;">
+  <div class="section-container">
+    <div class="section-header">
+      <div class="section-tag tag-cyan">VIDEO STREAMING SYSTEMS // ALGOSORCERER</div>
+      <h1 class="section-title" style="font-size: clamp(2rem, 4.4vw, 3.2rem);">
+        4K Streaming Without Buffering: <span class="gradient-gold">14.9 Gbps Raw to 15 Mbps AV1</span>
+      </h1>
+      <p class="section-sub">
+        Raw 4K 60fps 10-bit pixels consume 14.93 Gbps — 150x faster than average home Wi-Fi. See how 4:2:0 DCT compression, 2-second DASH/HLS segments, EWMA+BOLA Adaptive Bitrate control, and HTTP/3 QUIC keep playback fluid under sudden network drops.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 30px 0;">
+      <div style="background: rgba(15,23,42,0.8); border: 1px solid rgba(239,68,68,0.35); border-radius: 12px; padding: 18px;">
+        <h3 style="color:#fca5a5; font-size:1.05rem; margin-bottom:8px;">🎞️ 1,000:1 Codec Shrink</h3>
+        <p style="color:#94a3b8; font-size:0.88rem; line-height:1.5;">4:2:0 Chroma Subsampling + 2D DCT + I/P/B motion vectors compress 14.9 Gbps raw video cleanly into 15 Mbps AV1.</p>
+      </div>
+      <div style="background: rgba(15,23,42,0.8); border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 18px;">
+        <h3 style="color:#38bdf8; font-size:1.05rem; margin-bottom:8px;">📦 2-Second Chunks</h3>
+        <p style="color:#94a3b8; font-size:0.88rem; line-height:1.5;">Splitting shows into closed-GOP 2s chunks lets every frame boundary pivot resolution cleanly with zero dropped scenes.</p>
+      </div>
+      <div style="background: rgba(15,23,42,0.8); border: 1px solid rgba(16,185,129,0.35); border-radius: 12px; padding: 18px;">
+        <h3 style="color:#34d399; font-size:1.05rem; margin-bottom:8px;">⚡ ISP Edge Boxes</h3>
+        <p style="color:#94a3b8; font-size:0.88rem; line-height:1.5;">Open Connect flash servers inside regional ISPs cache top catalogs 0.8ms away from your living-room router.</p>
+      </div>
+      <div style="background: rgba(15,23,42,0.8); border: 1px solid rgba(168,85,247,0.35); border-radius: 12px; padding: 18px;">
+        <h3 style="color:#c084fc; font-size:1.05rem; margin-bottom:8px;">🚀 HTTP/3 QUIC Streams</h3>
+        <p style="color:#94a3b8; font-size:0.88rem; line-height:1.5;">Independent UDP streams keep audio and metadata flowing instead of freezing behind a single lost TCP byte.</p>
+      </div>
+    </div>
+
+    <div style="background: #020617; border: 1px solid #1e293b; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:20px;">
+        <h2 style="font-size:1.2rem; color:#f8fafc; margin:0;">📺 LIVE ABR BITRATE LADDER &amp; QUIC STALL SIMULATOR</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+          <label style="color:#cbd5e1; font-family:monospace; font-size:0.9rem;">
+            Wi-Fi BW: <strong id="bwVal" style="color:#38bdf8;">18.0 Mbps</strong>
+            <input id="bwSlider" type="range" min="1" max="25" step="0.5" value="18" style="vertical-align:middle; margin-left:8px; accent-color:#38bdf8;">
+          </label>
+          <button id="btnProto" style="background:#0f766e; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Transport: HTTP/3 QUIC</button>
+          <button id="btnPacketLoss" style="background:#1e293b; color:#fca5a5; border:1px solid #ef4444; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Inject 5% Loss: OFF</button>
+        </div>
+      </div>
+
+      <canvas id="abrCanvas" width="960" height="340" style="width:100%; height:auto; background:#030712; border:1px solid #1e293b; border-radius:12px;"></canvas>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; margin-top:14px; font-family:monospace; font-size:0.9rem; color:#cbd5e1; gap:10px;">
+        <span id="abrRungStatus" style="color:#6ee7b7;">Active Rung: 4K AV1 (15.0 Mbps)</span>
+        <span id="abrBufferStatus" style="color:#38bdf8;">Buffer Health: 22.4s / 30s</span>
+        <span id="abrStallStatus" style="color:#fbbf24;">Rebuffer Stalls: 0 | HOL Delays: 0ms</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const slider = document.getElementById('bwSlider');
+  const bwVal = document.getElementById('bwVal');
+  const btnProto = document.getElementById('btnProto');
+  const btnLoss = document.getElementById('btnLoss') || document.getElementById('btnPacketLoss');
+  const canvas = document.getElementById('abrCanvas');
+  const ctx = canvas.getContext('2d');
+  const rungEl = document.getElementById('abrRungStatus');
+  const bufEl = document.getElementById('abrBufferStatus');
+  const stallEl = document.getElementById('abrStallStatus');
+
+  let useQuic = true;
+  let lossOn = false;
+  let bufferSec = 20.0;
+  let stalls = 0;
+  let tick = 0;
+  const rungs = [
+    { name: '4K AV1', mbps: 15.0, col: '#f472b6' },
+    { name: '1080p HEVC', mbps: 4.8, col: '#38bdf8' },
+    { name: '720p H.264', mbps: 2.2, col: '#10b981' },
+    { name: '480p Safeguard', mbps: 0.9, col: '#fbbf24' }
+  ];
+  const history = [];
+
+  btnProto.onclick = () => {
+    useQuic = !useQuic;
+    btnProto.textContent = useQuic ? 'Transport: HTTP/3 QUIC' : 'Transport: Legacy TCP';
+    btnProto.style.background = useQuic ? '#0f766e' : '#7f1d1d';
+  };
+  btnLoss.onclick = () => {
+    lossOn = !lossOn;
+    btnLoss.textContent = lossOn ? 'Inject 5% Loss: ON' : 'Inject 5% Loss: OFF';
+    btnLoss.style.background = lossOn ? '#7f1d1d' : '#1e293b';
+  };
+
+  function step() {
+    tick++;
+    const rawBw = parseFloat(slider.value);
+    bwVal.textContent = rawBw.toFixed(1) + ' Mbps';
+    const effBw = lossOn ? rawBw * (useQuic ? 0.88 : 0.42) : rawBw;
+
+    // BOLA + EWMA rung pick
+    let active = rungs[3];
+    for (const r of rungs) {
+      if (effBw >= r.mbps * (bufferSec < 8 ? 1.3 : 1.02)) { active = r; break; }
+    }
+
+    const delta = (effBw / Math.max(0.5, active.mbps) - 1.0) * 0.45;
+    bufferSec = Math.max(0, Math.min(30, bufferSec + delta));
+    if (bufferSec <= 0.1) stalls++;
+
+    history.push({ bw: effBw, rungMbps: active.mbps, col: active.col });
+    if (history.length > 90) history.shift();
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 1;
+    for (let y = 40; y < 300; y += 52) {
+      ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(680, y); ctx.stroke();
+    }
+    // BW Line
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+    history.forEach((h, i) => {
+      const px = 45 + i * 7;
+      const py = 290 - Math.min(240, (h.bw / 25) * 240);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // Selected Bitrate Steps
+    history.forEach((h, i) => {
+      ctx.fillStyle = h.col;
+      const py = 290 - Math.min(240, (h.rungMbps / 25) * 240);
+      ctx.fillRect(45 + i * 7, py - 2, 6, 4);
+    });
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px monospace';
+    ctx.fillText('Blue = Effective Bandwidth | Colored Step = ABR Chosen Bitrate', 45, 28);
+
+    // Buffer Gauge on Right
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.fillRect(730, 52, 180, 238); ctx.strokeRect(730, 52, 180, 238);
+    const fillH = (bufferSec / 30) * 234;
+    ctx.fillStyle = bufferSec < 4 ? '#ef4444' : (bufferSec < 12 ? '#fbbf24' : '#10b981');
+    ctx.fillRect(732, 288 - fillH, 176, fillH);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.fillText(`BUFFER: ${bufferSec.toFixed(1)}s`, 820, 38);
+    ctx.textAlign = 'left';
+
+    rungEl.textContent = `Active Rung: ${active.name} (${active.mbps.toFixed(1)} Mbps)`;
+    rungEl.style.color = active.col;
+    bufEl.textContent = `Buffer Health: ${bufferSec.toFixed(1)}s / 30s`;
+    const hol = (lossOn && !useQuic) ? '420ms TCP HOL Blocks!' : '0ms (QUIC Isolated)';
+    stallEl.textContent = `Rebuffer Stalls: ${stalls} | ${hol}`;
+  }
+  setInterval(step, 160);
+})();
+</script>
